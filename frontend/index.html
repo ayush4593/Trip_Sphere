@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripSphere — Travel Search, Hotels & Reservations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" onclick="navigate('home')">
+        <span class="brand-icon">T</span>
+        <span class="brand-text">Trip<span>Sphere</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-view="home" onclick="navigate('home')">Explore Stays</button>
+        <button class="nav-btn" data-view="trips" onclick="navigate('trips')">My Trips</button>
+        <button class="nav-btn" data-view="manager" id="managerNavBtn" onclick="navigate('manager')">Manager Portal</button>
+      </nav>
+
+      <div class="nav-auth" id="navAuth">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- HOME / SEARCH VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+          <span class="hero-badge">Verified Stays Across India • Instant Sandbox Booking</span>
+          <h1>Discover stays that feel like home, anywhere you go.</h1>
+          <p>Compare room types, lock dates with inventory holds, and manage your itineraries seamlessly.</p>
+
+          <!-- Search Bar -->
+          <form class="search-card" id="searchForm" onsubmit="handleSearch(event)">
+            <div class="search-field">
+              <label for="searchCity">Destination or Hotel</label>
+              <input type="text" id="searchCity" placeholder="Goa, Jaipur, Manali, Udaipur..." />
+            </div>
+            <div class="search-field">
+              <label for="searchCheckIn">Check-in</label>
+              <input type="date" id="searchCheckIn" required />
+            </div>
+            <div class="search-field">
+              <label for="searchCheckOut">Check-out</label>
+              <input type="date" id="searchCheckOut" required />
+            </div>
+            <div class="search-field search-field-sm">
+              <label for="searchGuests">Guests</label>
+              <select id="searchGuests">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary search-submit">Search</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Filters & Listings -->
+      <div class="container section">
+        <div class="section-header">
+          <div>
+            <h2>Handpicked Properties</h2>
+            <p id="resultsCount">Showing 6 properties</p>
+          </div>
+          <div class="filters-bar">
+            <div class="chip-group" id="categoryChips">
+              <button class="chip active" onclick="filterCategory('All')">All</button>
+              <button class="chip" onclick="filterCategory('Resort')">Resort</button>
+              <button class="chip" onclick="filterCategory('Heritage')">Heritage</button>
+              <button class="chip" onclick="filterCategory('Boutique Hotel')">Boutique Hotel</button>
+              <button class="chip" onclick="filterCategory('Hotel')">Hotel</button>
+            </div>
+            <select id="sortSelect" class="sort-select" onchange="renderProperties()">
+              <option value="rating">Sort: Top Rated</option>
+              <option value="priceLow">Price: Low to High</option>
+              <option value="priceHigh">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="properties-grid" id="propertiesGrid"></div>
+      </div>
+    </section>
+
+    <!-- MY TRIPS VIEW -->
+    <section id="view-trips" class="view">
+      <div class="container section">
+        <div class="section-header">
+          <div>
+            <h2>My Trips & Itineraries</h2>
+            <p>View confirmed reservations, payment status, or cancel bookings anytime.</p>
+          </div>
+          <button class="btn btn-outline" onclick="navigate('home')">+ Book Another Stay</button>
+        </div>
+        <div id="tripsContainer"></div>
+      </div>
+    </section>
+
+    <!-- PROPERTY MANAGER PORTAL -->
+    <section id="view-manager" class="view">
+      <div class="container section">
+        <div class="section-header">
+          <div>
+            <h2>Property Manager Portal</h2>
+            <p>Manage room inventory, adjust nightly rates, and monitor live reservations.</p>
+          </div>
+        </div>
+        <div id="managerContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL (Login / Create Account) -->
+  <div id="authModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'authModal')">
+    <div class="modal auth-modal">
+      <button class="modal-close" onclick="closeModal('authModal')" aria-label="Close">&times;</button>
+      <div class="auth-header">
+        <div class="brand-icon lg">T</div>
+        <h3 id="authTitle">Welcome back to TripSphere</h3>
+        <p id="authSubtitle">Sign in to manage bookings and unlock member rates.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group hidden" id="registerNameGroup">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g. Aarav Sharma" />
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Min. 6 characters" />
+        </div>
+        <div class="form-group hidden" id="registerRoleGroup">
+          <label for="authRole">Account Type</label>
+          <select id="authRole">
+            <option value="traveler">Traveler (Book & manage trips)</option>
+            <option value="property_manager">Property Manager (Manage rooms & rates)</option>
+          </select>
+        </div>
+        <p class="form-error hidden" id="authError"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div class="demo-creds">
+        <span>Demo accounts:</span>
+        <button type="button" class="link-btn" onclick="fillDemo('traveler')">Traveler</button>
+        <span>•</span>
+        <button type="button" class="link-btn" onclick="fillDemo('manager')">Property Manager</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROPERTY DETAIL & BOOKING MODAL -->
+  <div id="bookingModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'bookingModal')">
+    <div class="modal booking-modal">
+      <button class="modal-close" onclick="closeModal('bookingModal')" aria-label="Close">&times;</button>
+      <div id="bookingModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand-text">Trip<span>Sphere</span></div>
+        <p class="footer-note">Travel Search, Hotel Inventory & Reservation Platform. Running locally with zero Docker setup.</p>
+      </div>
+      <div class="footer-links">
+        <button onclick="navigate('home')">Explore</button>
+        <button onclick="navigate('trips')">My Trips</button>
+        <button onclick="navigate('manager')">Manager Portal</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
